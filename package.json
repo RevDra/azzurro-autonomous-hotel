@@ -1,0 +1,16 @@
+{
+  "name": "azzurro-autonomous-hotel",
+  "version": "1.0.0",
+  "description": "Autonomous hotel operations controller with event-sourced state, constraint-based room solver, SLA-aware housekeeping/repair scheduling, optional AI analysis, and live human-in-the-loop ops dashboard.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "cli": "node src/cli.js",
+    "test": "node --test test/*.test.js",
+    "sim": "node test/run-sim.js"
+  }
+}
