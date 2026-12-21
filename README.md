@@ -1,5 +1,11 @@
 # Azzurro Autonomous Hotel Operations Controller
 
+![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-zero%20runtime-2dd4bf)
+![Tests](https://img.shields.io/badge/tests-23%20passing-4ade80)
+![AI](https://img.shields.io/badge/AI-Hybrid%20(Gemini%20%2F%20OpenAI%20%2F%20Anthropic)-e5a93c)
+![API](https://img.shields.io/badge/PMS%20API-rate--limited%20%E2%89%A43%20req%2Fs-60a5fa)
+
 An autonomous Node.js controller that runs a 20-room, 4-floor hotel via the Azzurro Hotel API — handling event-sourced bookings, constraint-based room assignment, SLA-aware cleaning and repairs, guest message triage with safety/refund guardrails, and live human-in-the-loop mid-day notice handling.
 
 ## Quick Start
@@ -23,6 +29,33 @@ An autonomous Node.js controller that runs a 20-room, 4-floor hotel via the Azzu
    Then open the live ops console at **http://127.0.0.1:4100**.
 
 ## Architecture
+
+```mermaid
+flowchart LR
+  API["Azzurro Hotel API<br/>(/status, /rooms, /bookings, /events)"]
+  Client["apiClient.js<br/>(Priority Queue, <=3 req/s)"]
+  Store["stateStore.js<br/>(Event-Sourced + Atomic JSON)"]
+  Parsers["parsers.js<br/>(Deterministic Rules & Guardrails)"]
+  AI["aiAdapter.js<br/>(Optional Gemini / OpenAI / Anthropic)"]
+  Solver["solver.js<br/>(Room Constraint Optimizer)"]
+  Sched["scheduler.js<br/>(2 Cleaners / 1 Repair Tech)"]
+  Ctrl["controller.js<br/>(Autonomous Loop)"]
+  Ov["overrides.json<br/>(Hot-Reloadable)"]
+  Dash["dashboard.js<br/>(127.0.0.1:4100)"]
+  CLI["cli.js"]
+
+  API <--> Client
+  Client <--> Ctrl
+  Ctrl <--> Store
+  Ctrl --> Parsers
+  Parsers <--> AI
+  Ctrl --> Solver
+  Ctrl --> Sched
+  Ov --> Ctrl
+  Dash <--> Ctrl
+  CLI --> Client
+  CLI --> Ov
+```
 
 | Module | Responsibility |
 | --- | --- |
@@ -56,8 +89,3 @@ When a `notice` event arrives:
      ```
    - **Hot-reloaded file:** Copy `overrides.example.json` to `overrides.json` and edit — reloaded every loop tick without restarting!
 
-## Key Design Decisions (Video Talking Points)
-
-- **What it does:** Fully automates front-desk room allocation, housekeeping dispatch, maintenance scheduling, guest messaging, and disruption response through a legacy hotel PMS API.
-- **Real business problem:** Small/independent hotels juggle stale PMS exports, last-minute cancellations, accessibility requirements, SLA-bound housekeeping/repairs, guest complaints, and unexpected mid-day outages (pipe bursts, sick staff, lift failures) with limited staff. Automating routine decisions while surfacing exceptions with human-in-the-loop overrides cuts wait times, prevents SLA misses and unnecessary room moves, and protects revenue by escalating refund/safety issues instead of making unauthorized promises.
-- **Why this tech stack:** Node.js 22 ES modules with zero external runtime dependencies — instant startup, built-in `fetch`, `node:http`, and `node:test`, safe rate limiting for legacy APIs, atomic state persistence for mid-run restarts, and optional hybrid LLM integration guarded by deterministic safety checks.
