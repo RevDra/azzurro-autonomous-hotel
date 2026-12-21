@@ -70,7 +70,7 @@ flowchart LR
 | `src/dashboard.js` + `src/dashboard.html` | Built-in live web ops console (binds to `127.0.0.1` only): 4×5 floor grid, prominent notice banner with Undo, 1-click floor/room/elevator/cleaner overrides, manual API actions, bookings, messages, and event stream. |
 | `src/cli.js` | Fast command-line helper for inspecting the API or applying overrides mid-run. |
 
-## Handling a Mid-Day Notice (25 Points)
+## Handling a Mid-Day Notice
 
 When a `notice` event arrives:
 1. The controller rings a console alert, logs a bright banner, and displays the full plain-English notice prominently at the top of `http://127.0.0.1:4100`.
